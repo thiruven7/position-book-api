@@ -5,6 +5,7 @@ import org.springframework.http.HttpStatus;
 /**
  * Custom exception for Position Book API errors.
  */
+
 public class PositionBookException extends RuntimeException {
 
     private static final long serialVersionUID = 1L;

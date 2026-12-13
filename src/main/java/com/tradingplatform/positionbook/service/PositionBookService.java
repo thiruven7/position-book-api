@@ -25,6 +25,12 @@ public class PositionBookService {
         this.repository = repository;
     }
 
+    /**
+     * Process Trade Events
+     *
+     * @param tradeEventsRequest
+     * @return
+     */
     public synchronized TradeEventsResponse processEvents(TradeEventsRequest tradeEventsRequest) {
         List<TradeEvent> events = tradeEventsRequest.events();
         events.forEach(this::checkQuantity);
@@ -39,6 +45,18 @@ public class PositionBookService {
             processed++;
         }
         return new TradeEventsResponse(processed, processed + " trade event(s) processed successfully");
+    }
+
+    /**
+     * Get Position for the Given Account and Security
+     *
+     * @param account
+     * @param security
+     * @return
+     */
+    public Position getPosition(String account, String security) {
+        return repository.findPosition(account, security).orElseThrow(() -> new PositionBookException(
+                "No position found for account " + account + " and security " + security, HttpStatus.NOT_FOUND));
     }
 
     /**
@@ -66,8 +84,8 @@ public class PositionBookService {
      */
     private void recordTrade(TradeEvent trade) {
         if (repository.findTrade(trade.id()).isPresent()) {
-            throw new PositionBookException(
-                    "A trade event with id " + trade.id() + " already exists", HttpStatus.CONFLICT);
+            throw new PositionBookException("A trade event with id " + trade.id() + " already exists",
+                    HttpStatus.CONFLICT);
         }
         repository.saveTrade(trade);
         changePosition(trade.account(), trade.security(), quantityChangeOf(trade), trade);
@@ -78,17 +96,17 @@ public class PositionBookService {
      * trade with the same id is looked up and its values are used instead.
      */
     private void cancelTrade(TradeEvent cancelEvent) {
-        TradeEvent originalTrade = repository.findTrade(cancelEvent.id())
-                .orElseThrow(() -> new PositionBookException(
-                        "Cannot cancel: no trade event with id " + cancelEvent.id(), HttpStatus.NOT_FOUND));
+        TradeEvent originalTrade = repository.findTrade(cancelEvent.id()).orElseThrow(
+                () -> new PositionBookException("Cannot cancel: no trade event with id " + cancelEvent.id(),
+                        HttpStatus.NOT_FOUND));
         if (repository.isCancelled(cancelEvent.id())) {
-            throw new PositionBookException(
-                    "Trade event with id " + cancelEvent.id() + " has already been cancelled", HttpStatus.CONFLICT);
+            throw new PositionBookException("Trade event with id " + cancelEvent.id() + " has already been cancelled",
+                    HttpStatus.CONFLICT);
         }
         repository.markCancelled(cancelEvent.id());
 
-        TradeEvent cancelRecord = new TradeEvent(originalTrade.id(), EventType.CANCEL,
-                originalTrade.account(), originalTrade.security(), 0L);
+        TradeEvent cancelRecord = new TradeEvent(originalTrade.id(), EventType.CANCEL, originalTrade.account(),
+                originalTrade.security(), 0L);
         long undoOriginalTrade = -quantityChangeOf(originalTrade);
         changePosition(originalTrade.account(), originalTrade.security(), undoOriginalTrade, cancelRecord);
     }
@@ -97,8 +115,7 @@ public class PositionBookService {
      * Adds the change to the position (creating it if needed) and records the event in its history.
      */
     private void changePosition(String account, String security, long quantityChange, TradeEvent event) {
-        Position current = repository.findPosition(account, security)
-                .orElse(Position.empty(account, security));
+        Position current = repository.findPosition(account, security).orElse(Position.empty(account, security));
         repository.savePosition(current.withChange(quantityChange, event));
     }
 

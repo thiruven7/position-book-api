@@ -2,15 +2,12 @@ package com.tradingplatform.positionbook.controller;
 
 import com.tradingplatform.positionbook.dto.TradeEventsRequest;
 import com.tradingplatform.positionbook.dto.TradeEventsResponse;
+import com.tradingplatform.positionbook.model.Position;
 import com.tradingplatform.positionbook.service.PositionBookService;
 import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 /**
  * REST controller to process trade events and retrieve security positions.
@@ -26,9 +23,29 @@ public class PositionBookController {
         this.positionBookService = positionBookService;
     }
 
+    /**
+     * Process the trade events
+     *
+     * @param tradeEventRequest
+     * @return
+     */
     @PostMapping("/events")
-    public ResponseEntity<TradeEventsResponse> processTradeEvents(@RequestBody @Valid TradeEventsRequest tradeEventRequest) {
+    public ResponseEntity<TradeEventsResponse> processTradeEvents(
+            @RequestBody @Valid TradeEventsRequest tradeEventRequest) {
         log.info("Received {} trade event(s)", tradeEventRequest.events().size());
-        return ResponseEntity.status(HttpStatus.OK).body(positionBookService.processEvents(tradeEventRequest));
+        return ResponseEntity.ok(positionBookService.processEvents(tradeEventRequest));
+    }
+
+    /**
+     * Retrieve a particular position
+     *
+     * @param account
+     * @param security
+     * @return
+     */
+    @GetMapping("/positions/{account}/{security}")
+    public ResponseEntity<Position> getPosition(@PathVariable String account, @PathVariable String security) {
+        log.info("Position requested for account={} security={}", account, security);
+        return ResponseEntity.ok(positionBookService.getPosition(account, security));
     }
 }
