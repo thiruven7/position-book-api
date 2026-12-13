@@ -8,6 +8,7 @@ import com.tradingplatform.positionbook.model.EventType;
 import com.tradingplatform.positionbook.model.Position;
 import com.tradingplatform.positionbook.model.TradeEvent;
 import com.tradingplatform.positionbook.repository.PositionRepository;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
@@ -17,6 +18,7 @@ import java.util.List;
  *
  */
 @Service
+@Slf4j
 public class PositionBookService {
 
     private final PositionRepository repository;
@@ -33,7 +35,7 @@ public class PositionBookService {
      */
     public synchronized TradeEventsResponse processEvents(TradeEventsRequest tradeEventsRequest) {
         List<TradeEvent> events = tradeEventsRequest.events();
-        events.forEach(this::checkQuantity);
+        events.forEach(this::validateQuantity);
 
         int processed = 0;
         for (TradeEvent event : events) {
@@ -44,6 +46,7 @@ public class PositionBookService {
             }
             processed++;
         }
+        log.info("Processed {} trade event(s)", processed);
         return new TradeEventsResponse(processed, processed + " trade event(s) processed successfully");
     }
 
@@ -62,7 +65,7 @@ public class PositionBookService {
     /**
      * A BUY or SELL needs a positive quantity. A CANCEL does not use one.
      */
-    private void checkQuantity(TradeEvent event) {
+    private void validateQuantity(TradeEvent event) {
         boolean needsQuantity = event.type() != EventType.CANCEL;
         if (needsQuantity && (event.quantity() == null || event.quantity() <= 0)) {
             throw new PositionBookException(
@@ -89,6 +92,8 @@ public class PositionBookService {
         }
         repository.saveTrade(trade);
         changePosition(trade.account(), trade.security(), quantityChangeOf(trade), trade);
+        log.debug("Trade event has been recorded successfully for the eventId={}",
+                trade.id());
     }
 
     /**
@@ -109,6 +114,8 @@ public class PositionBookService {
                 originalTrade.security(), 0L);
         long undoOriginalTrade = -quantityChangeOf(originalTrade);
         changePosition(originalTrade.account(), originalTrade.security(), undoOriginalTrade, cancelRecord);
+        log.debug("Trade event cancelled successfully for the eventId={}",
+                cancelEvent.id());
     }
 
     /**

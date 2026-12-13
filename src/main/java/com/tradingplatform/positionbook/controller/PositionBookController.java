@@ -5,6 +5,7 @@ import com.tradingplatform.positionbook.dto.TradeEventsResponse;
 import com.tradingplatform.positionbook.model.Position;
 import com.tradingplatform.positionbook.service.PositionBookService;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -44,7 +45,8 @@ public class PositionBookController {
      * @return
      */
     @GetMapping("/positions/{account}/{security}")
-    public ResponseEntity<Position> getPosition(@PathVariable String account, @PathVariable String security) {
+    public ResponseEntity<Position> getPosition(@PathVariable @NotBlank String account,
+                                                @PathVariable @NotBlank String security) {
         log.info("Position requested for account={} security={}", account, security);
         return ResponseEntity.ok(positionBookService.getPosition(account, security));
     }
