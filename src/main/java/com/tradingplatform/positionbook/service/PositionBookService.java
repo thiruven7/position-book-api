@@ -15,7 +15,7 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 
 /**
- *
+ * Applies trade events to the position book and returns current positions.
  */
 @Service
 @Slf4j

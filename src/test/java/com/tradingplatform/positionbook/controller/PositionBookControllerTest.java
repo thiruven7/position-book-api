@@ -144,6 +144,17 @@ class PositionBookControllerTest {
     }
 
     @Test
+    @DisplayName("A null event inside the list is rejected with 400")
+    void nullEventInListIsRejected() throws Exception {
+        mockMvc.perform(post(BASE + "/events").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"events\":[null]}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors").exists());
+
+        verifyNoInteractions(service);
+    }
+
+    @Test
     @DisplayName("A type that is not BUY, SELL or CANCEL is rejected with 400")
     void unknownTypeIsRejected() throws Exception {
         mockMvc.perform(post(BASE + "/events").contentType(MediaType.APPLICATION_JSON)

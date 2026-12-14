@@ -38,6 +38,8 @@ public class BatchProcessingException extends RuntimeException {
         return eventIndex;
     }
 
-    public HttpStatus getStatus() {return status;}
+    public HttpStatus getStatus() {
+        return status;
+    }
 
 }
