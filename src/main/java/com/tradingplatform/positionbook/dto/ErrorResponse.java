@@ -8,13 +8,6 @@ import java.util.Map;
 
 /**
  * The response body for the exceptions
- * @param timestamp
- * @param status
- * @param message
- * @param errors
- * @param failedEventId
- * @param failedEventIndex
- * @param processed
  */
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public record ErrorResponse(

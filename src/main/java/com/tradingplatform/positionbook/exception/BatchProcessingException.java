@@ -3,7 +3,7 @@ package com.tradingplatform.positionbook.exception;
 import org.springframework.http.HttpStatus;
 
 /**
- *
+ * Custom Exception class to handle the Exception while processing the batch events
  */
 public class BatchProcessingException extends RuntimeException {
 

@@ -29,9 +29,6 @@ public class PositionBookService {
 
     /**
      * Process Trade Events
-     *
-     * @param tradeEventsRequest
-     * @return
      */
     public synchronized TradeEventsResponse processEvents(TradeEventsRequest tradeEventsRequest) {
         List<TradeEvent> events = tradeEventsRequest.events();
@@ -52,10 +49,6 @@ public class PositionBookService {
 
     /**
      * Get Position for the Given Account and Security
-     *
-     * @param account
-     * @param security
-     * @return
      */
     public Position getPosition(String account, String security) {
         return repository.findPosition(account, security).orElseThrow(() -> new PositionBookException(
@@ -92,7 +85,7 @@ public class PositionBookService {
         }
         repository.saveTrade(trade);
         changePosition(trade.account(), trade.security(), quantityChangeOf(trade), trade);
-        log.debug("Trade event has been recorded successfully for the failedEventId={}",
+        log.debug("Trade event has been recorded successfully for the eventId={}",
                 trade.id());
     }
 
@@ -114,7 +107,7 @@ public class PositionBookService {
         long undoOriginalTrade = -quantityChangeOf(originalTrade);
         changePosition(originalTrade.account(), originalTrade.security(), undoOriginalTrade, cancelRecord);
         repository.markCancelled(cancelEvent.id());
-        log.debug("Trade event cancelled successfully for the failedEventId={}",
+        log.debug("Trade event cancelled successfully for the eventId={}",
                 cancelEvent.id());
     }
 

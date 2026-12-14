@@ -27,8 +27,8 @@ public class PositionBookController {
     /**
      * Process the trade events
      *
-     * @param tradeEventRequest
-     * @return
+     * @param tradeEventRequest trade events
+     * @return TradeEventsResponse
      */
     @PostMapping("/events")
     public ResponseEntity<TradeEventsResponse> processTradeEvents(
@@ -40,9 +40,9 @@ public class PositionBookController {
     /**
      * Retrieve a particular position
      *
-     * @param account
-     * @param security
-     * @return
+     * @param account  account id
+     * @param security tradable asset (banknotes, bonds, stocks, etc.)
+     * @return Position
      */
     @GetMapping("/positions/{account}/{security}")
     public ResponseEntity<Position> getPosition(@PathVariable @NotBlank String account,
