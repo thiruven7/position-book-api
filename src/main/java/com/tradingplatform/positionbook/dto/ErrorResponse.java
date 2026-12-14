@@ -12,8 +12,8 @@ import java.util.Map;
  * @param status
  * @param message
  * @param errors
- * @param eventId
- * @param eventIndex
+ * @param failedEventId
+ * @param failedEventIndex
  * @param processed
  */
 @JsonInclude(JsonInclude.Include.NON_NULL)
@@ -22,8 +22,8 @@ public record ErrorResponse(
         int status,
         String message,
         Map<String, String> errors,
-        Long eventId,
-        Integer eventIndex,
+        Long failedEventId,
+        Integer failedEventIndex,
         Integer processed) {
 
     public static ErrorResponse of(HttpStatus status, String message) {

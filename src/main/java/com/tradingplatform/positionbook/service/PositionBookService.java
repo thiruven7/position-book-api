@@ -41,8 +41,8 @@ public class PositionBookService {
         for (TradeEvent event : events) {
             try {
                 applyEvent(event);
-            } catch (RuntimeException e) {
-                throw new BatchProcessingException(processed, event.id(), e);
+            } catch (PositionBookException pe) {
+                throw new BatchProcessingException(processed, event.id(), pe);
             }
             processed++;
         }
@@ -92,7 +92,7 @@ public class PositionBookService {
         }
         repository.saveTrade(trade);
         changePosition(trade.account(), trade.security(), quantityChangeOf(trade), trade);
-        log.debug("Trade event has been recorded successfully for the eventId={}",
+        log.debug("Trade event has been recorded successfully for the failedEventId={}",
                 trade.id());
     }
 
@@ -108,13 +108,13 @@ public class PositionBookService {
             throw new PositionBookException("Trade event with id " + cancelEvent.id() + " has already been cancelled",
                     HttpStatus.CONFLICT);
         }
-        repository.markCancelled(cancelEvent.id());
 
         TradeEvent cancelRecord = new TradeEvent(originalTrade.id(), EventType.CANCEL, originalTrade.account(),
                 originalTrade.security(), 0L);
         long undoOriginalTrade = -quantityChangeOf(originalTrade);
         changePosition(originalTrade.account(), originalTrade.security(), undoOriginalTrade, cancelRecord);
-        log.debug("Trade event cancelled successfully for the eventId={}",
+        repository.markCancelled(cancelEvent.id());
+        log.debug("Trade event cancelled successfully for the failedEventId={}",
                 cancelEvent.id());
     }
 

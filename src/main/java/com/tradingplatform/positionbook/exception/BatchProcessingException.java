@@ -2,17 +2,22 @@ package com.tradingplatform.positionbook.exception;
 
 import org.springframework.http.HttpStatus;
 
+/**
+ *
+ */
 public class BatchProcessingException extends RuntimeException {
 
     private static final long serialVersionUID = 1L;
 
     private final int eventIndex;
     private final long eventId;
+    private final HttpStatus status;
 
-    public BatchProcessingException(int eventIndex, long eventId, RuntimeException cause) {
+    public BatchProcessingException(int eventIndex, long eventId, PositionBookException cause) {
         super(cause.getMessage(), cause);
         this.eventIndex = eventIndex;
         this.eventId = eventId;
+        this.status = cause.getStatus();
     }
 
     /**
@@ -33,13 +38,6 @@ public class BatchProcessingException extends RuntimeException {
         return eventIndex;
     }
 
-    /**
-     * The status of the underlying rule that failed, or 500 if the failure was unexpected.
-     */
-    public HttpStatus getStatus() {
-        if (getCause() instanceof PositionBookException positionBookException) {
-            return positionBookException.getStatus();
-        }
-        return HttpStatus.INTERNAL_SERVER_ERROR;
-    }
+    public HttpStatus getStatus() {return status;}
+
 }

@@ -1,0 +1,25 @@
+spring:
+  application:
+    name: position-book-api
+  jackson:
+    deserialization:
+      accept-float-as-int: false   # reject 10.5 instead of rounding it down to 10
+
+server:
+  port: 8092
+
+# Actuator Properties
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: always
+
+#Logger properties
+logging:
+  level:
+    root: INFO
+    com.tradingplatform.positionbook: DEBUG   # Set to INFO for PROD env.
